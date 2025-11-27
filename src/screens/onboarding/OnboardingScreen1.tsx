@@ -1,31 +1,75 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { View, Text, StyleSheet, Animated } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Button } from "../../components/Button";
+import { PageIndicator } from "../../components/PageIndicator";
 
 type Props = {
   navigation: NativeStackNavigationProp<any>;
 };
 
 export const OnboardingScreen1: React.FC<Props> = ({ navigation }) => {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.3)).current;
+  const slideAnim = useRef(new Animated.Value(50)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 4,
+        tension: 40,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <View style={styles.iconContainer}>
+        <Animated.View
+          style={[
+            styles.iconContainer,
+            {
+              opacity: fadeAnim,
+              transform: [{ scale: scaleAnim }],
+            },
+          ]}
+        >
           <Text style={styles.icon}>🚀</Text>
-        </View>
-        <Text style={styles.title}>Welcome to Our App</Text>
-        <Text style={styles.description}>
-          Discover amazing features and connect with people around the world
-        </Text>
+        </Animated.View>
+
+        <Animated.View
+          style={{
+            opacity: fadeAnim,
+            transform: [{ translateY: slideAnim }],
+          }}
+        >
+          <Text style={styles.title}>Welcome to Our App</Text>
+          <Text style={styles.description}>
+            Discover amazing features and connect with people around the world
+          </Text>
+        </Animated.View>
       </View>
 
-      <View style={styles.footer}>
+      <PageIndicator currentPage={0} totalPages={3} />
+
+      <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
         <Button
           title="Get Started"
           onPress={() => navigation.navigate("Onboarding2")}
         />
-      </View>
+      </Animated.View>
     </View>
   );
 };
@@ -69,5 +113,6 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingBottom: 24,
+    marginTop: 20,
   },
 });
